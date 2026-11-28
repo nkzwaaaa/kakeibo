@@ -49,10 +49,11 @@ nvm use
 npm install
 npm run prisma:generate
 npm run prisma:migrate -- --name init
+npm run prisma:seed
 npm run prisma:check
 ```
 
-スキーマは `prisma/schema.prisma`、CLIのDB接続設定は `prisma.config.ts`、生成されるPrisma Clientは `src/generated/prisma/` に配置されます。アプリケーションコードでは `src/lib/prisma.ts` からClientをインポートします。接続URLは `.env` の `DATABASE_URL` です。`prisma:check` はClientからDBへの接続を確認します。
+スキーマは `prisma/schema.prisma`、CLIのDB接続設定は `prisma.config.ts`、生成されるPrisma Clientは `src/generated/prisma/` に配置されます。アプリケーションコードでは `src/lib/prisma.ts` からClientをインポートします。接続URLは `.env` の `DATABASE_URL` です。`prisma:check` はClientからDBへの接続を確認し、`prisma:seed` は開発用ユーザーと初期支出カテゴリを登録します。Seedは繰り返し実行してもカテゴリが重複しません。登録先ユーザーのメールアドレスは `SEED_USER_EMAIL` で変更できます（既定値: `seed-user@kakeibo.local`）。
 
 ## フォルダ構成
 
