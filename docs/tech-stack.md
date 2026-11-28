@@ -137,9 +137,10 @@ Prismaのメジャーバージョンにより設定方法が異なるため、�
 
 ## 5. 開発環境
 
-- Node.js：採用するNext.jsの要件に適合するLTS版
+- Node.js：24系（`.nvmrc` で指定）
 - パッケージマネージャー：npm
 - DB：PostgreSQL（ローカルではDocker Composeを利用）
+- ORM：Prisma ORM 7
 - エディタ：VS Code
 - バージョン管理：Git
 - リモートリポジトリ：GitHub

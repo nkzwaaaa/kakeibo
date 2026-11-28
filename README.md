@@ -40,6 +40,20 @@ docker compose stop db
 docker compose start db
 ```
 
+## Prisma
+
+Prisma ORM 7を使用します。Node.js 22.12以上または24系が必要です。このリポジトリでは `.nvmrc` に合わせてNode.js 24を使用してください。
+
+```bash
+nvm use
+npm install
+npm run prisma:generate
+npm run prisma:migrate -- --name init
+npm run prisma:check
+```
+
+スキーマは `prisma/schema.prisma`、CLIのDB接続設定は `prisma.config.ts`、生成されるPrisma Clientは `src/generated/prisma/` に配置されます。アプリケーションコードでは `src/lib/prisma.ts` からClientをインポートします。接続URLは `.env` の `DATABASE_URL` です。`prisma:check` はClientからDBへの接続を確認します。
+
 ## フォルダ構成
 
 アプリケーションのソースコードは `src/` 以下に配置します。`src/app/` が Next.js App Router のディレクトリです。Next.js の規約に沿って、ルート直下には `app/` を作らず、既存の `src/app/` を使用します。
@@ -56,6 +70,8 @@ docker compose start db
 | `public/` | サイトのルートURLから配信する静的ファイル |
 | `compose.yaml` | Docker ComposeによるローカルPostgreSQL環境 |
 | `.env.example` | 開発環境変数の共有用サンプル |
+| `prisma/schema.prisma` | Prismaで管理するDBスキーマ |
+| `src/lib/prisma.ts` | アプリケーションで共有するPrisma Client |
 
 ## 参考資料
 
