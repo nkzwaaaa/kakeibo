@@ -55,6 +55,15 @@ npm run prisma:check
 
 スキーマは `prisma/schema.prisma`、CLIのDB接続設定は `prisma.config.ts`、生成されるPrisma Clientは `src/generated/prisma/` に配置されます。アプリケーションコードでは `src/lib/prisma.ts` からClientをインポートします。接続URLは `.env` の `DATABASE_URL` です。`prisma:check` はClientからDBへの接続を確認し、`prisma:seed` は開発用ユーザーと初期支出カテゴリを登録します。Seedは繰り返し実行してもカテゴリが重複しません。登録先ユーザーのメールアドレスは `SEED_USER_EMAIL` で変更できます（既定値: `seed-user@kakeibo.local`）。
 
+## 認証（Auth.js）
+
+GitHub OAuthとJWTセッションを使用します。`.env` に以下を設定してください。
+
+- `AUTH_SECRET`: `npx auth secret` で生成するセッション署名用シークレット
+- `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET`: GitHub OAuth AppのClient IDとClient Secret
+
+OAuth AppのCallback URLは `http://localhost:3000/api/auth/callback/github` に設定します（本番では本番ドメインに置き換えてください）。トップページはサーバー側で `auth()` を呼び出し、認証状態とユーザー情報を表示します。サーバーコンポーネントやServer Actionでは `import { auth } from "@/auth"` から同様にセッションを取得できます。認証が必要な処理では `const session = await auth()` の後、`session?.user` を確認してください。
+
 ## フォルダ構成
 
 アプリケーションのソースコードは `src/` 以下に配置します。`src/app/` が Next.js App Router のディレクトリです。Next.js の規約に沿って、ルート直下には `app/` を作らず、既存の `src/app/` を使用します。
