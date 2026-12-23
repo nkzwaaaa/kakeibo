@@ -10,15 +10,20 @@ export function LoginForm() {
   async function submit(formData: FormData) {
     setPending(true);
     setError(false);
-    const result = await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirect: false,
-      redirectTo: "/",
-    });
-    setPending(false);
-    if (result?.error) setError(true);
-    else window.location.assign(result?.url ?? "/");
+    try {
+      const result = await signIn("credentials", {
+        email: formData.get("email"),
+        password: formData.get("password"),
+        redirect: false,
+        redirectTo: "/dashboard",
+      });
+      if (result?.error) setError(true);
+      else window.location.assign(result?.url ?? "/dashboard");
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
