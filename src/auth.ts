@@ -1,4 +1,5 @@
 import NextAuth from "next-auth";
+import { NextResponse } from "next/server";
 import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
 import { verifyPassword } from "@/lib/password";
@@ -27,5 +28,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   session: {
     strategy: "jwt",
+  },
+  callbacks: {
+    authorized({ auth, request }) {
+      const pathname = request.nextUrl.pathname;
+
+      // Auth.js sign-in, callback, and sign-out endpoints must remain reachable
+      // before a user has an authenticated session.
+      if (pathname.startsWith("/api/auth/")) return true;
+      if (auth?.user) return true;
+
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      return NextResponse.redirect(new URL("/login", request.nextUrl));
+    },
   },
 });
