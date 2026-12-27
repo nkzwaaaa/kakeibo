@@ -10,7 +10,7 @@ type AuthControlsProps = {
 export function AuthControls({ isAuthenticated }: AuthControlsProps) {
   return isAuthenticated ? (
     <button
-      className="mt-8 rounded-full bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+      className="rounded-full bg-stone-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 sm:px-4"
       onClick={() => signOut({ redirectTo: "/login" })}
       type="button"
     >
