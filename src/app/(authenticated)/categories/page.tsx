@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { CategoryForm } from "@/components/categories/category-form";
 import { listCategoriesForUserEmail } from "@/services/category-service";
 
 const categoryGroups = [
@@ -27,6 +28,8 @@ export default async function CategoriesPage() {
       <p className="mt-3 text-sm leading-6 text-stone-600 sm:text-base">
         支出と収入のカテゴリを確認できます。
       </p>
+
+      <CategoryForm />
 
       <div className="mt-7 grid gap-5 md:mt-9 md:grid-cols-2 md:gap-6">
         {categoryGroups.map((group) => {
