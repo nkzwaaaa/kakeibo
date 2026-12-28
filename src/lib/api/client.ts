@@ -24,6 +24,8 @@ export async function requestJson<T>(url: string, init: RequestInit = {}): Promi
   }
 
   const response = await fetch(url, { ...init, headers });
+  if (response.status === 204) return undefined as T;
+
   const payload: unknown = await response.json().catch(() => undefined);
 
   if (!response.ok) {

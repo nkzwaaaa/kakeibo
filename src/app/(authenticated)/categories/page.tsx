@@ -1,16 +1,13 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { CategoryForm } from "@/components/categories/category-form";
+import { CategoryItem } from "@/components/categories/category-item";
 import { listCategoriesForUserEmail } from "@/services/category-service";
 
 const categoryGroups = [
   { type: "EXPENSE", title: "支出カテゴリ", emptyMessage: "支出カテゴリはありません。" },
   { type: "INCOME", title: "収入カテゴリ", emptyMessage: "収入カテゴリはありません。" },
 ] as const;
-
-const iconSymbols: Record<string, string> = {
-  utensils: "🍴",
-};
 
 export default async function CategoriesPage() {
   const session = await auth();
@@ -53,19 +50,7 @@ export default async function CategoriesPage() {
               {groupCategories.length > 0 ? (
                 <ul className="mt-4 divide-y divide-stone-100">
                   {groupCategories.map((category) => (
-                    <li className="flex min-h-16 items-center gap-3 py-2" key={category.id}>
-                      <span
-                        aria-hidden="true"
-                        className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-lime-50 text-sm font-semibold text-lime-950"
-                        title={category.icon ?? undefined}
-                      >
-                        {(category.icon && iconSymbols[category.icon]) ||
-                          (category.type === "EXPENSE" ? "↘" : "↗")}
-                      </span>
-                      <span className="min-w-0 break-words font-medium text-stone-800">
-                        {category.name}
-                      </span>
-                    </li>
+                    <CategoryItem category={category} key={category.id} />
                   ))}
                 </ul>
               ) : (
