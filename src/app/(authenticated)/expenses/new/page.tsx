@@ -16,7 +16,7 @@ function getTodayInJapan() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-/** ログインユーザーの支出カテゴリを用いた支出登録画面を表示する。 */
+/** 支出登録フォームとログインユーザーの支出カテゴリを表示する。 */
 export default async function NewExpensePage() {
   const session = await auth();
   const email = session?.user?.email;
@@ -29,7 +29,10 @@ export default async function NewExpensePage() {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-3xl">
-      <Link className="text-sm font-semibold text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-950" href="/expenses">
+      <Link
+        className="text-sm font-semibold text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-950"
+        href="/expenses"
+      >
         支出一覧へ戻る
       </Link>
       <p className="mt-7 text-sm font-semibold tracking-[0.16em] text-lime-950">家計簿アプリ</p>

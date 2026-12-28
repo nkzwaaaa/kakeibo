@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** 支出画面を表示し、支出登録画面への導線を提供する。 */
+/** 支出画面と支出登録画面へのリンクを表示する。 */
 export default function ExpensesPage() {
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-4xl">
