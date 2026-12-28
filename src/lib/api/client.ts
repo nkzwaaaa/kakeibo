@@ -2,20 +2,24 @@ type ApiErrorPayload = {
   error?: {
     code?: string;
     message?: string;
+    details?: Record<string, string>;
   };
 };
 
+/** API が返す HTTP ステータスとアプリケーションエラー情報を保持する。 */
 export class ApiClientError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly details?: Record<string, string>,
   ) {
     super(message);
     this.name = "ApiClientError";
   }
 }
 
+/** JSON API を呼び出し、共通エラー形式を ApiClientError に変換する。 */
 export async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
@@ -34,6 +38,7 @@ export async function requestJson<T>(url: string, init: RequestInit = {}): Promi
       errorPayload?.error?.message ?? "リクエストに失敗しました。",
       response.status,
       errorPayload?.error?.code,
+      errorPayload?.error?.details,
     );
   }
 
