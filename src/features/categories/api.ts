@@ -25,3 +25,21 @@ export async function createCategory(input: CreateCategoryInput): Promise<Catego
 
   return result.category;
 }
+
+export async function updateCategory(id: string, name: string): Promise<CategorySummary> {
+  const result = await requestJson<{ category: CategorySummary }>(
+    `/api/categories/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    },
+  );
+
+  return result.category;
+}
+
+export function deleteCategory(id: string): Promise<void> {
+  return requestJson<void>(`/api/categories/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
