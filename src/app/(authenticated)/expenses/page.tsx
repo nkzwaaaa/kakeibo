@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExpenseList } from "@/components/expenses/expense-list";
 
 /** 支出一覧画面に表示する URL クエリ。 */
 type ExpensesPageProps = {
@@ -31,9 +32,7 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
           支出を登録しました。
         </p>
       )}
-      <div className="mt-7 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:mt-9 sm:p-8">
-        <p className="text-stone-600">支出一覧は準備中です。</p>
-      </div>
+      <ExpenseList />
     </section>
   );
 }
