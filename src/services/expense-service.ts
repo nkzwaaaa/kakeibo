@@ -1,6 +1,48 @@
 import { prisma } from "@/lib/prisma";
 import type { ExpenseInput } from "@/features/expenses/validation";
 
+/** 認証ユーザーの支出を日付の新しい順に取得する。 */
+export async function listExpensesForUserEmail(
+  email: string,
+  range: { from?: string; to?: string } = {},
+) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return { kind: "user-not-found" as const };
+
+  const date = {
+    ...(range.from ? { gte: new Date(`${range.from}T00:00:00.000Z`) } : {}),
+    ...(range.to ? { lt: new Date(`${range.to}T00:00:00.000Z`) } : {}),
+  };
+
+  const expenses = await prisma.expense.findMany({
+    where: {
+      userId: user.id,
+      ...(range.from || range.to ? { date } : {}),
+    },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true,
+      amount: true,
+      categoryId: true,
+      category: { select: { name: true } },
+      date: true,
+      memo: true,
+    },
+  });
+
+  return {
+    kind: "listed" as const,
+    items: expenses.map(({ category, date: expenseDate, ...expense }) => ({
+      ...expense,
+      categoryName: category.name,
+      date: expenseDate.toISOString().slice(0, 10),
+    })),
+  };
+}
+
 /** 認証ユーザーの支出カテゴリを検証して支出を登録する。 */
 export async function createExpenseForUserEmail(email: string, input: ExpenseInput) {
   const user = await prisma.user.findUnique({

@@ -1,6 +1,51 @@
 import { auth } from "@/auth";
-import { validateExpenseInput } from "@/features/expenses/validation";
-import { createExpenseForUserEmail } from "@/services/expense-service";
+import { isValidExpenseDate, validateExpenseInput } from "@/features/expenses/validation";
+import { createExpenseForUserEmail, listExpensesForUserEmail } from "@/services/expense-service";
+
+/** ログインユーザーの支出を日付の新しい順に取得する。 */
+export async function GET(request: Request) {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return Response.json(
+      { error: { code: "UNAUTHENTICATED", message: "ログインしてください。" } },
+      { status: 401 },
+    );
+  }
+
+  const searchParams = new URL(request.url).searchParams;
+  const fromParam = searchParams.get("from");
+  const toParam = searchParams.get("to");
+  const from = fromParam === null ? undefined : fromParam;
+  const to = toParam === null ? undefined : toParam;
+
+  if (
+    (from !== undefined && !isValidExpenseDate(from)) ||
+    (to !== undefined && !isValidExpenseDate(to)) ||
+    (from !== undefined && to !== undefined && from >= to)
+  ) {
+    return Response.json(
+      {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "日付範囲を正しく指定してください。",
+          details: { dateRange: "from と to は有効な日付で、from は to より前にしてください。" },
+        },
+      },
+      { status: 422 },
+    );
+  }
+
+  const result = await listExpensesForUserEmail(email, { from, to });
+  if (result.kind === "user-not-found") {
+    return Response.json(
+      { error: { code: "NOT_FOUND", message: "ユーザー情報が見つかりません。" } },
+      { status: 404 },
+    );
+  }
+
+  return Response.json({ items: result.items });
+}
 
 /** 認証ユーザーの支出を検証して登録する。 */
 export async function POST(request: Request) {

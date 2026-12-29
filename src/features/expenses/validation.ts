@@ -28,7 +28,8 @@ export type ExpenseValidationResult =
   | { success: true; data: ExpenseInput }
   | { success: false; errors: ExpenseValidationErrors };
 
-function isValidDate(value: unknown): value is string {
+/** 値が実在する YYYY-MM-DD の日付か判定する。 */
+export function isValidExpenseDate(value: unknown): value is string {
   if (typeof value !== "string") return false;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -73,7 +74,7 @@ export function validateExpenseInput(input: unknown): ExpenseValidationResult {
   const date = values.date;
   if (!date) {
     errors.date = "正しい日付を入力してください。";
-  } else if (!isValidDate(date)) {
+  } else if (!isValidExpenseDate(date)) {
     errors.date = "正しい日付を入力してください。";
   }
 
