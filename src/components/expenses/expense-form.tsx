@@ -58,7 +58,7 @@ export function ExpenseForm({ categories, today }: ExpenseFormProps) {
     setIsSubmitting(true);
     try {
       await createExpense(validation.data);
-      router.push("/expenses");
+      router.push("/expenses?created=1");
     } catch (error) {
       if (error instanceof ApiClientError) {
         if (error.details) {
