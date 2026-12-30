@@ -33,3 +33,11 @@ export function createExpense(input: ExpenseInput) {
     body: JSON.stringify(input),
   });
 }
+
+/** 支出更新 API を呼び出し、更新結果を返す。 */
+export function updateExpense(id: string, input: ExpenseInput) {
+  return requestJson<{ expense: CreatedExpense }>(`/api/expenses/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}

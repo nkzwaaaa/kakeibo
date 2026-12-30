@@ -73,6 +73,14 @@ export default async function ExpenseDetailPage({ params }: ExpenseDetailPagePro
             </dd>
           </div>
         </dl>
+        <div className="border-t border-stone-100 pt-5">
+          <Link
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-4 text-sm font-semibold text-white transition hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+            href={`/expenses/${expense.id}/edit`}
+          >
+            この支出を編集
+          </Link>
+        </div>
       </div>
     </section>
   );

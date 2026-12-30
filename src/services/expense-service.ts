@@ -75,6 +75,49 @@ export async function getExpenseForUserEmail(email: string, expenseId: string) {
   };
 }
 
+/** ログインユーザーが所有する支出を検証して更新する。 */
+export async function updateExpenseForUserEmail(email: string, expenseId: string, input: ExpenseInput) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return { kind: "user-not-found" as const };
+
+  const ownedExpense = await prisma.expense.findFirst({
+    where: { id: expenseId, userId: user.id },
+    select: { id: true },
+  });
+  if (!ownedExpense) return { kind: "not-found" as const };
+
+  const category = await prisma.category.findFirst({
+    where: { id: input.categoryId, userId: user.id, type: "EXPENSE" },
+    select: { id: true },
+  });
+  if (!category) return { kind: "invalid-category" as const };
+
+  const updateResult = await prisma.expense.updateMany({
+    where: { id: expenseId, userId: user.id },
+    data: {
+      amount: input.amount,
+      categoryId: category.id,
+      date: new Date(`${input.date}T00:00:00.000Z`),
+      memo: input.memo,
+    },
+  });
+  if (updateResult.count === 0) return { kind: "not-found" as const };
+
+  const expense = await prisma.expense.findFirst({
+    where: { id: expenseId, userId: user.id },
+    select: { id: true, amount: true, categoryId: true, date: true, memo: true },
+  });
+  if (!expense) return { kind: "not-found" as const };
+
+  return {
+    kind: "updated" as const,
+    expense: { ...expense, date: expense.date.toISOString().slice(0, 10) },
+  };
+}
+
 /** 認証ユーザーの支出カテゴリを検証して支出を登録する。 */
 export async function createExpenseForUserEmail(email: string, input: ExpenseInput) {
   const user = await prisma.user.findUnique({
