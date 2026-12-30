@@ -118,6 +118,22 @@ export async function updateExpenseForUserEmail(email: string, expenseId: string
   };
 }
 
+/** ログインユーザーが所有する支出を削除する。 */
+export async function deleteExpenseForUserEmail(email: string, expenseId: string) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return { kind: "not-found" as const };
+
+  const result = await prisma.expense.deleteMany({
+    where: { id: expenseId, userId: user.id },
+  });
+  if (result.count === 0) return { kind: "not-found" as const };
+
+  return { kind: "deleted" as const };
+}
+
 /** 認証ユーザーの支出カテゴリを検証して支出を登録する。 */
 export async function createExpenseForUserEmail(email: string, input: ExpenseInput) {
   const user = await prisma.user.findUnique({

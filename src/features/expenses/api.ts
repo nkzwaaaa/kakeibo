@@ -41,3 +41,10 @@ export function updateExpense(id: string, input: ExpenseInput) {
     body: JSON.stringify(input),
   });
 }
+
+/** 支出削除 API を呼び出す。 */
+export function deleteExpense(id: string) {
+  return requestJson<void>(`/api/expenses/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}

@@ -1,6 +1,10 @@
 import { auth } from "@/auth";
 import { isValidExpenseId, validateExpenseInput } from "@/features/expenses/validation";
-import { getExpenseForUserEmail, updateExpenseForUserEmail } from "@/services/expense-service";
+import {
+  deleteExpenseForUserEmail,
+  getExpenseForUserEmail,
+  updateExpenseForUserEmail,
+} from "@/services/expense-service";
 
 /** ログインユーザーが所有する支出を1件取得する。 */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -96,4 +100,34 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   return Response.json({ expense: result.expense });
+}
+
+/** ログインユーザーが所有する支出を削除する。 */
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return Response.json(
+      { error: { code: "UNAUTHENTICATED", message: "ログインしてください。" } },
+      { status: 401 },
+    );
+  }
+
+  const { id } = await params;
+  if (!isValidExpenseId(id)) {
+    return Response.json(
+      { error: { code: "NOT_FOUND", message: "支出が見つかりません。" } },
+      { status: 404 },
+    );
+  }
+
+  const result = await deleteExpenseForUserEmail(email, id);
+  if (result.kind === "not-found") {
+    return Response.json(
+      { error: { code: "NOT_FOUND", message: "支出が見つかりません。" } },
+      { status: 404 },
+    );
+  }
+
+  return new Response(null, { status: 204 });
 }
