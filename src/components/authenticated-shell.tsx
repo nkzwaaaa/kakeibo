@@ -8,7 +8,7 @@ import { AuthControls } from "@/components/auth-controls";
 const navigationItems = [
   { href: "/dashboard", label: "ホーム", icon: "⌂" },
   { href: "/expenses", label: "支出", icon: "↘" },
-  { href: "/income", label: "収入", icon: "↗" },
+  { href: "/incomes", label: "収入", icon: "↗" },
   { href: "/categories", label: "カテゴリ", icon: "▦" },
   { href: "/settings", label: "設定", icon: "⚙" },
 ];

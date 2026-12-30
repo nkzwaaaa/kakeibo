@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiClientError } from "@/lib/api/client";
 import { createExpense, updateExpense } from "@/features/expenses/api";
+import { createIncome } from "@/features/incomes/api";
 import {
   EXPENSE_AMOUNT_STEP,
   MAX_EXPENSE_AMOUNT,
@@ -25,6 +26,7 @@ type ExpenseCategoryOption = {
 type ExpenseFormProps = {
   categories: ExpenseCategoryOption[];
   today: string;
+  transactionType?: "expense" | "income";
   initialExpense?: {
     id: string;
     amount: number;
@@ -35,8 +37,14 @@ type ExpenseFormProps = {
 };
 
 /** 金額、支出カテゴリ、日付、任意メモの入力 UI を表示する。 */
-export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormProps) {
+export function ExpenseForm({
+  categories,
+  today,
+  transactionType = "expense",
+  initialExpense,
+}: ExpenseFormProps) {
   const router = useRouter();
+  const transactionLabel = transactionType === "income" ? "収入" : "支出";
   const [amount, setAmount] = useState(initialExpense ? String(initialExpense.amount) : "");
   const [categoryId, setCategoryId] = useState(initialExpense?.categoryId ?? "");
   const [date, setDate] = useState(initialExpense?.date ?? today);
@@ -67,6 +75,9 @@ export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormPr
       if (initialExpense) {
         await updateExpense(initialExpense.id, validation.data);
         router.push("/expenses?updated=1");
+      } else if (transactionType === "income") {
+        await createIncome(validation.data);
+        router.push("/incomes?created=1");
       } else {
         await createExpense(validation.data);
         router.push("/expenses?created=1");
@@ -132,7 +143,7 @@ export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormPr
       </div>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-stone-700">カテゴリ</legend>
+        <legend className="mb-3 text-sm font-semibold text-stone-700">{transactionLabel}カテゴリ</legend>
         {categories.length > 0 ? (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
             {categories.map((category) => {
@@ -163,7 +174,7 @@ export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormPr
           </div>
         ) : (
           <div className="rounded-2xl bg-stone-50 p-4 text-sm text-stone-600 sm:p-5">
-            <p>支出カテゴリがありません。</p>
+            <p>{transactionLabel}カテゴリがありません。</p>
             <Link className="mt-2 inline-block font-semibold text-lime-900 underline underline-offset-4" href="/categories">
               カテゴリを追加する
             </Link>
@@ -239,10 +250,10 @@ export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormPr
           {isSubmitting
             ? initialExpense
               ? "更新中…"
-              : "登録中…"
+              : `${transactionLabel}を登録中…`
             : initialExpense
               ? "変更を保存"
-              : "支出を登録"}
+              : `${transactionLabel}を登録`}
         </button>
         {formError && <p className="mt-3 text-sm text-red-700" role="alert">{formError}</p>}
       </div>

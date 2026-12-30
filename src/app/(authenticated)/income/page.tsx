@@ -1,5 +1,6 @@
-import { SectionPlaceholder } from "@/components/section-placeholder";
+import { redirect } from "next/navigation";
 
+/** 旧 URL を収入画面へ転送する。 */
 export default function IncomePage() {
-  return <SectionPlaceholder title="収入" />;
+  redirect("/incomes");
 }
