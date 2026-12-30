@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiClientError } from "@/lib/api/client";
-import { createExpense } from "@/features/expenses/api";
+import { createExpense, updateExpense } from "@/features/expenses/api";
 import {
   EXPENSE_AMOUNT_STEP,
   MAX_EXPENSE_AMOUNT,
@@ -25,15 +25,22 @@ type ExpenseCategoryOption = {
 type ExpenseFormProps = {
   categories: ExpenseCategoryOption[];
   today: string;
+  initialExpense?: {
+    id: string;
+    amount: number;
+    categoryId: string;
+    date: string;
+    memo: string | null;
+  };
 };
 
 /** 金額、支出カテゴリ、日付、任意メモの入力 UI を表示する。 */
-export function ExpenseForm({ categories, today }: ExpenseFormProps) {
+export function ExpenseForm({ categories, today, initialExpense }: ExpenseFormProps) {
   const router = useRouter();
-  const [amount, setAmount] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [date, setDate] = useState(today);
-  const [memo, setMemo] = useState("");
+  const [amount, setAmount] = useState(initialExpense ? String(initialExpense.amount) : "");
+  const [categoryId, setCategoryId] = useState(initialExpense?.categoryId ?? "");
+  const [date, setDate] = useState(initialExpense?.date ?? today);
+  const [memo, setMemo] = useState(initialExpense?.memo ?? "");
   const [errors, setErrors] = useState<ExpenseValidationErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,8 +64,13 @@ export function ExpenseForm({ categories, today }: ExpenseFormProps) {
     setErrors({});
     setIsSubmitting(true);
     try {
-      await createExpense(validation.data);
-      router.push("/expenses?created=1");
+      if (initialExpense) {
+        await updateExpense(initialExpense.id, validation.data);
+        router.push("/expenses?updated=1");
+      } else {
+        await createExpense(validation.data);
+        router.push("/expenses?created=1");
+      }
     } catch (error) {
       if (error instanceof ApiClientError) {
         if (error.details) {
@@ -224,7 +236,13 @@ export function ExpenseForm({ categories, today }: ExpenseFormProps) {
           disabled={isSubmitting || categories.length === 0}
           type="submit"
         >
-          {isSubmitting ? "登録中…" : "支出を登録"}
+          {isSubmitting
+            ? initialExpense
+              ? "更新中…"
+              : "登録中…"
+            : initialExpense
+              ? "変更を保存"
+              : "支出を登録"}
         </button>
         {formError && <p className="mt-3 text-sm text-red-700" role="alert">{formError}</p>}
       </div>

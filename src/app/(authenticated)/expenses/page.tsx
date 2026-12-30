@@ -3,13 +3,14 @@ import { ExpenseList } from "@/components/expenses/expense-list";
 
 /** 支出一覧画面に表示する URL クエリ。 */
 type ExpensesPageProps = {
-  searchParams: Promise<{ created?: string | string[] }>;
+  searchParams: Promise<{ created?: string | string[]; updated?: string | string[] }>;
 };
 
 /** 支出画面と支出登録画面へのリンクを表示する。 */
 export default async function ExpensesPage({ searchParams }: ExpensesPageProps) {
   const params = await searchParams;
   const isCreated = params.created === "1";
+  const isUpdated = params.updated === "1";
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-4xl">
@@ -30,6 +31,11 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
       {isCreated && (
         <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900" role="status">
           支出を登録しました。
+        </p>
+      )}
+      {isUpdated && (
+        <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900" role="status">
+          支出を更新しました。
         </p>
       )}
       <ExpenseList />
