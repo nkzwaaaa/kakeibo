@@ -28,6 +28,14 @@ export type ExpenseValidationResult =
   | { success: true; data: ExpenseInput }
   | { success: false; errors: ExpenseValidationErrors };
 
+/** 支出 ID が UUID の形式か判定する。 */
+export function isValidExpenseId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
 /** 値が実在する YYYY-MM-DD の日付か判定する。 */
 export function isValidExpenseDate(value: unknown): value is string {
   if (typeof value !== "string") return false;

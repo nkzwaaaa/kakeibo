@@ -43,6 +43,38 @@ export async function listExpensesForUserEmail(
   };
 }
 
+/** 認証ユーザーが所有する支出を ID で取得する。 */
+export async function getExpenseForUserEmail(email: string, expenseId: string) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return { kind: "user-not-found" as const };
+
+  const expense = await prisma.expense.findFirst({
+    where: { id: expenseId, userId: user.id },
+    select: {
+      id: true,
+      amount: true,
+      categoryId: true,
+      category: { select: { name: true } },
+      date: true,
+      memo: true,
+    },
+  });
+  if (!expense) return { kind: "not-found" as const };
+
+  const { category, date, ...fields } = expense;
+  return {
+    kind: "found" as const,
+    expense: {
+      ...fields,
+      categoryName: category.name,
+      date: date.toISOString().slice(0, 10),
+    },
+  };
+}
+
 /** 認証ユーザーの支出カテゴリを検証して支出を登録する。 */
 export async function createExpenseForUserEmail(email: string, input: ExpenseInput) {
   const user = await prisma.user.findUnique({

@@ -113,28 +113,31 @@ export function ExpenseList() {
       <p className="mb-3 text-sm text-stone-600">{state.items.length}件</p>
       <ul className="space-y-3">
         {state.items.map((expense) => (
-          <li
-            className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
-            key={expense.id}
-          >
-            <article className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <time className="text-sm text-stone-500" dateTime={expense.date}>
-                    {formatExpenseDate(expense.date)}
-                  </time>
-                  <span className="rounded-full bg-lime-50 px-3 py-1 text-xs font-semibold text-lime-950">
-                    {expense.categoryName}
-                  </span>
+          <li className="list-none" key={expense.id}>
+            <Link
+              aria-label={`${formatExpenseDate(expense.date)}、${expense.categoryName}、${yenFormatter.format(expense.amount)}の支出詳細`}
+              className="block rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-stone-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 sm:p-5"
+              href={`/expenses/${expense.id}`}
+            >
+              <article className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <time className="text-sm text-stone-500" dateTime={expense.date}>
+                      {formatExpenseDate(expense.date)}
+                    </time>
+                    <span className="rounded-full bg-lime-50 px-3 py-1 text-xs font-semibold text-lime-950">
+                      {expense.categoryName}
+                    </span>
+                  </div>
+                  <p className="mt-2 break-words text-sm text-stone-600">
+                    {expense.memo || "メモなし"}
+                  </p>
                 </div>
-                <p className="mt-2 break-words text-sm text-stone-600">
-                  {expense.memo || "メモなし"}
+                <p className="shrink-0 text-xl font-bold tabular-nums text-stone-900">
+                  {yenFormatter.format(expense.amount)}
                 </p>
-              </div>
-              <p className="shrink-0 text-xl font-bold tabular-nums text-stone-900">
-                {yenFormatter.format(expense.amount)}
-              </p>
-            </article>
+              </article>
+            </Link>
           </li>
         ))}
       </ul>
