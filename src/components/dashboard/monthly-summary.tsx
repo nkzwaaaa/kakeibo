@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CategoryExpenseBreakdown } from "@/components/dashboard/category-expense-breakdown";
 import { getMonthlySummary, type MonthlySummary as MonthlySummaryData } from "@/features/dashboard/api";
 import { ApiClientError } from "@/lib/api/client";
 
@@ -150,6 +151,7 @@ export function MonthlySummary({ initialYearMonth }: MonthlySummaryProps) {
           この月の収入・支出はありません。合計を 0 円として表示しています。
         </p>
       )}
+      <CategoryExpenseBreakdown yearMonth={yearMonth} />
     </section>
   );
 }
