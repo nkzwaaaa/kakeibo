@@ -1,6 +1,28 @@
 import { auth } from "@/auth";
 import { validateIncomeInput } from "@/features/incomes/validation";
-import { createIncomeForUserEmail } from "@/services/income-service";
+import { createIncomeForUserEmail, listIncomesForUserEmail } from "@/services/income-service";
+
+/** ログインユーザーの収入一覧を日付の新しい順に取得する。 */
+export async function GET() {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return Response.json(
+      { error: { code: "UNAUTHENTICATED", message: "ログインしてください。" } },
+      { status: 401 },
+    );
+  }
+
+  const result = await listIncomesForUserEmail(email);
+  if (result.kind === "user-not-found") {
+    return Response.json(
+      { error: { code: "NOT_FOUND", message: "ユーザー情報が見つかりません。" } },
+      { status: 404 },
+    );
+  }
+
+  return Response.json({ items: result.items });
+}
 
 /** 認証ユーザーの収入を検証して登録する。 */
 export async function POST(request: Request) {

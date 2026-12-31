@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiClientError } from "@/lib/api/client";
 import { createExpense, updateExpense } from "@/features/expenses/api";
-import { createIncome } from "@/features/incomes/api";
+import { createIncome, updateIncome } from "@/features/incomes/api";
 import {
   EXPENSE_AMOUNT_STEP,
   MAX_EXPENSE_AMOUNT,
@@ -15,19 +15,19 @@ import {
   type ExpenseValidationErrors,
 } from "@/features/expenses/validation";
 
-/** 支出登録画面で選択できるカテゴリの表示情報。 */
+/** 登録・編集フォームで選択できるカテゴリの表示情報。 */
 type ExpenseCategoryOption = {
   id: string;
   name: string;
   icon: string | null;
 };
 
-/** 支出フォームに渡す初期データ。 */
+/** 取引フォームに渡す初期データと画面種別。 */
 type ExpenseFormProps = {
   categories: ExpenseCategoryOption[];
   today: string;
   transactionType?: "expense" | "income";
-  initialExpense?: {
+  initialTransaction?: {
     id: string;
     amount: number;
     categoryId: string;
@@ -36,19 +36,19 @@ type ExpenseFormProps = {
   };
 };
 
-/** 金額、支出カテゴリ、日付、任意メモの入力 UI を表示する。 */
+/** 金額、カテゴリ、日付、任意メモを入力する取引フォームを表示する。 */
 export function ExpenseForm({
   categories,
   today,
   transactionType = "expense",
-  initialExpense,
+  initialTransaction,
 }: ExpenseFormProps) {
   const router = useRouter();
   const transactionLabel = transactionType === "income" ? "収入" : "支出";
-  const [amount, setAmount] = useState(initialExpense ? String(initialExpense.amount) : "");
-  const [categoryId, setCategoryId] = useState(initialExpense?.categoryId ?? "");
-  const [date, setDate] = useState(initialExpense?.date ?? today);
-  const [memo, setMemo] = useState(initialExpense?.memo ?? "");
+  const [amount, setAmount] = useState(initialTransaction ? String(initialTransaction.amount) : "");
+  const [categoryId, setCategoryId] = useState(initialTransaction?.categoryId ?? "");
+  const [date, setDate] = useState(initialTransaction?.date ?? today);
+  const [memo, setMemo] = useState(initialTransaction?.memo ?? "");
   const [errors, setErrors] = useState<ExpenseValidationErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -72,8 +72,11 @@ export function ExpenseForm({
     setErrors({});
     setIsSubmitting(true);
     try {
-      if (initialExpense) {
-        await updateExpense(initialExpense.id, validation.data);
+      if (initialTransaction && transactionType === "income") {
+        await updateIncome(initialTransaction.id, validation.data);
+        router.push("/incomes?updated=1");
+      } else if (initialTransaction) {
+        await updateExpense(initialTransaction.id, validation.data);
         router.push("/expenses?updated=1");
       } else if (transactionType === "income") {
         await createIncome(validation.data);
@@ -109,7 +112,7 @@ export function ExpenseForm({
       onSubmit={handleSubmit}
     >
       <div>
-        <label className="mb-2 block text-sm font-semibold text-stone-700" htmlFor="expense-amount">
+        <label className="mb-2 block text-sm font-semibold text-stone-700" htmlFor="transaction-amount">
           金額
         </label>
         <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-stone-300 px-4 transition focus-within:border-lime-800 focus-within:ring-2 focus-within:ring-lime-800/15 sm:min-h-20 sm:px-5">
@@ -118,7 +121,7 @@ export function ExpenseForm({
           </span>
           <input
             className="min-w-0 flex-1 border-0 bg-transparent text-3xl font-bold tracking-tight outline-none placeholder:text-stone-300 sm:text-4xl"
-            id="expense-amount"
+            id="transaction-amount"
             inputMode="numeric"
             max={MAX_EXPENSE_AMOUNT}
             min={MIN_EXPENSE_AMOUNT}
@@ -130,13 +133,13 @@ export function ExpenseForm({
             step={EXPENSE_AMOUNT_STEP}
             type="number"
             value={amount}
-            aria-describedby={errors.amount ? "expense-amount-error" : undefined}
+            aria-describedby={errors.amount ? "transaction-amount-error" : undefined}
             aria-invalid={Boolean(errors.amount)}
           />
           <span className="text-sm text-stone-500">円</span>
         </div>
         {errors.amount && (
-          <p className="mt-2 text-sm text-red-700" id="expense-amount-error" role="alert">
+          <p className="mt-2 text-sm text-red-700" id="transaction-amount-error" role="alert">
             {errors.amount}
           </p>
         )}
@@ -181,19 +184,19 @@ export function ExpenseForm({
           </div>
         )}
         {errors.categoryId && (
-          <p className="mt-2 text-sm text-red-700" id="expense-category-error" role="alert">
+          <p className="mt-2 text-sm text-red-700" id="transaction-category-error" role="alert">
             {errors.categoryId}
           </p>
         )}
       </fieldset>
 
       <div>
-        <label className="mb-2 block text-sm font-semibold text-stone-700" htmlFor="expense-date">
+        <label className="mb-2 block text-sm font-semibold text-stone-700" htmlFor="transaction-date">
           日付
         </label>
         <input
           className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-none transition focus:border-lime-800 focus:ring-2 focus:ring-lime-800/15"
-          id="expense-date"
+          id="transaction-date"
           onChange={(event) => {
             setDate(event.target.value);
             clearFieldError("date");
@@ -201,11 +204,11 @@ export function ExpenseForm({
           required
           type="date"
           value={date}
-          aria-describedby={errors.date ? "expense-date-error" : undefined}
+          aria-describedby={errors.date ? "transaction-date-error" : undefined}
           aria-invalid={Boolean(errors.date)}
         />
         {errors.date && (
-          <p className="mt-2 text-sm text-red-700" id="expense-date-error" role="alert">
+          <p className="mt-2 text-sm text-red-700" id="transaction-date-error" role="alert">
             {errors.date}
           </p>
         )}
@@ -213,7 +216,7 @@ export function ExpenseForm({
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <label className="text-sm font-semibold text-stone-700" htmlFor="expense-memo">
+          <label className="text-sm font-semibold text-stone-700" htmlFor="transaction-memo">
             メモ <span className="font-normal text-stone-500">（任意）</span>
           </label>
           <span className="text-xs text-stone-500">
@@ -222,7 +225,7 @@ export function ExpenseForm({
         </div>
         <textarea
           className="min-h-24 w-full resize-y rounded-xl border border-stone-300 px-4 py-3 text-base outline-none transition placeholder:text-stone-400 focus:border-lime-800 focus:ring-2 focus:ring-lime-800/15"
-          id="expense-memo"
+          id="transaction-memo"
           maxLength={MAX_EXPENSE_MEMO_LENGTH}
           onChange={(event) => {
             setMemo(event.target.value);
@@ -231,11 +234,11 @@ export function ExpenseForm({
           placeholder="例：昼食"
           rows={3}
           value={memo}
-          aria-describedby={errors.memo ? "expense-memo-error" : undefined}
+          aria-describedby={errors.memo ? "transaction-memo-error" : undefined}
           aria-invalid={Boolean(errors.memo)}
         />
         {errors.memo && (
-          <p className="mt-2 text-sm text-red-700" id="expense-memo-error" role="alert">
+          <p className="mt-2 text-sm text-red-700" id="transaction-memo-error" role="alert">
             {errors.memo}
           </p>
         )}
@@ -248,10 +251,10 @@ export function ExpenseForm({
           type="submit"
         >
           {isSubmitting
-            ? initialExpense
+            ? initialTransaction
               ? "更新中…"
               : `${transactionLabel}を登録中…`
-            : initialExpense
+            : initialTransaction
               ? "変更を保存"
               : `${transactionLabel}を登録`}
         </button>

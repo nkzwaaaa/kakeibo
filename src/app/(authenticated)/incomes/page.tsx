@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { IncomeList } from "@/components/incomes/income-list";
 
 type IncomesPageProps = {
-  searchParams: Promise<{ created?: string | string[] }>;
+  searchParams: Promise<{
+    created?: string | string[];
+    updated?: string | string[];
+    deleted?: string | string[];
+  }>;
 };
 
-/** 収入の登録先と登録完了状態を表示する。 */
+/** 収入一覧と登録・更新・削除の完了状態を表示する。 */
 export default async function IncomesPage({ searchParams }: IncomesPageProps) {
   const params = await searchParams;
 
@@ -29,10 +34,17 @@ export default async function IncomesPage({ searchParams }: IncomesPageProps) {
           収入を登録しました。
         </p>
       )}
-      <div className="mt-7 rounded-3xl border border-stone-200 bg-white p-6 text-center shadow-sm sm:mt-9 sm:p-10">
-        <h2 className="text-lg font-semibold text-stone-900">収入一覧は準備中です</h2>
-        <p className="mt-2 text-sm text-stone-600">登録済みの収入はデータベースに保存されています。</p>
-      </div>
+      {params.updated === "1" && (
+        <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900" role="status">
+          収入を更新しました。
+        </p>
+      )}
+      {params.deleted === "1" && (
+        <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900" role="status">
+          収入を削除しました。
+        </p>
+      )}
+      <IncomeList />
     </section>
   );
 }
