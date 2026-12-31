@@ -233,6 +233,7 @@ Content-Type: application/json
 ```json
 {
   "yearMonth": "2026-10",
+  "expenseTotal": 25000,
   "items": [
     {
       "categoryId": "category-uuid",
@@ -242,6 +243,8 @@ Content-Type: application/json
   ]
 }
 ```
+
+`expenseTotal` は `items` に含まれるカテゴリ別金額の合計と一致する。
 
 集計条件は、対象月の開始日以上、翌月開始日未満とする。支出と収入を別々に集計し、収支は「収入合計 − 支出合計」で計算する。
 

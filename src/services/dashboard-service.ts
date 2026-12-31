@@ -36,3 +36,46 @@ export async function getMonthlySummaryForUserEmail(email: string, yearMonth: st
     },
   };
 }
+
+/** 認証ユーザーの指定月の支出をカテゴリ別に合計する。 */
+export async function getCategoryExpenseSummaryForUserEmail(email: string, yearMonth: string) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return { kind: "user-not-found" as const };
+
+  const { start, end } = getYearMonthRange(yearMonth);
+  const groupedExpenses = await prisma.expense.groupBy({
+    by: ["categoryId"],
+    where: { userId: user.id, date: { gte: start, lt: end } },
+    _sum: { amount: true },
+  });
+
+  const categories = await prisma.category.findMany({
+    where: {
+      id: { in: groupedExpenses.map((expense) => expense.categoryId) },
+      userId: user.id,
+      type: "EXPENSE",
+    },
+    select: { id: true, name: true },
+  });
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+
+  const items = groupedExpenses
+    .map((expense) => ({
+      categoryId: expense.categoryId,
+      categoryName: categoryNames.get(expense.categoryId) ?? "カテゴリ不明",
+      total: expense._sum.amount ?? 0,
+    }))
+    .sort((first, second) => second.total - first.total || first.categoryName.localeCompare(second.categoryName, "ja"));
+
+  return {
+    kind: "summarized" as const,
+    summary: {
+      yearMonth,
+      expenseTotal: items.reduce((total, item) => total + item.total, 0),
+      items,
+    },
+  };
+}
