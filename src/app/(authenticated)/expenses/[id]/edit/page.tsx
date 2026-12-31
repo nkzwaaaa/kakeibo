@@ -56,7 +56,7 @@ export default async function EditExpensePage({ params }: EditExpensePageProps) 
       <p className="mt-3 text-sm leading-6 text-stone-600 sm:text-base">
         変更したい項目を入力し、保存してください。
       </p>
-      <ExpenseForm categories={categories} initialExpense={result.expense} today={getTodayInJapan()} />
+      <ExpenseForm categories={categories} initialTransaction={result.expense} today={getTodayInJapan()} />
     </section>
   );
 }
